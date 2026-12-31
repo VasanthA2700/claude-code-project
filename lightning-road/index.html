@@ -115,9 +115,9 @@ const LV=[
  {n:'Rain city',t:'c',th:['rain'],len:3500,riv:6,ag:.62,tr:34,on:1,v:11300,cu:3,hi:20,slip:1},
  {n:'Neon city',t:'c',th:['neon'],len:3700,riv:7,ag:.7,tr:30,on:1,v:11600,cu:3.4,hi:24},
  {n:'Coast highway',t:'h',th:['coast'],len:4300,riv:7,ag:.7,tr:42,on:1,v:13200,cu:3,hi:26},
- {n:'Red sand highway',t:'h',th:['dune'],len:4600,riv:8,ag:.76,tr:39,on:1,v:13600,cu:3.6,hi:50},
- {n:'Midnight highway',t:'h',th:['mid'],len:4900,riv:8,ag:.8,tr:33,on:1,v:14000,cu:4,hi:40},
- {n:'Thunder Maran’s road',t:'z',th:['s1','s2','s3'],len:5200,riv:8,ag:.9,tr:32,on:1,v:14000,cu:3.8,hi:44,boss:1,slip:1}];
+ {n:'Red sand highway',t:'h',th:['dune'],len:4600,riv:8,ag:.76,tr:52,on:1,v:13600,cu:3.6,hi:50},
+ {n:'Midnight highway',t:'h',th:['mid'],len:4900,riv:8,ag:.8,tr:46,on:1,v:14000,cu:4,hi:40},
+ {n:'Thunder Maran’s road',t:'z',th:['s1','s2','s3'],len:5200,riv:8,ag:.85,tr:52,on:1,v:14000,cu:3.8,hi:44,boss:1,slip:1}];
 const RN=[['Kabilan','#1583c4','#fff'],['Sengo','#d8322a','#2b2430'],['Neela','#7a2d8c','#ffd21f'],['Velan','#12805c','#f4e6c0'],['Rocky','#e8762a','#fff'],['Maya','#d8468c','#2b2430'],['Barani','#4b5563','#e8322a'],['Chittu','#b8a020','#1b3a6b']];
 
 const WD={auto:620,car0:640,car1:640,car2:640,lorry:850,bus:820},WS={palm:130,bush:500,rock:750,stone:200,hut:1100,tea:1100,sign:1000,lamp:90,lampn:90};
@@ -335,7 +335,7 @@ function build(i){
  segs[24].sp.push({q:'sta',x:0,arch:1});segs[L.len].sp.push({q:'fin',x:0,arch:1});
  P={z:START,x:.5,v:0,hp:100,zap:30,on:0,pips:5,lean:0,down:0,inv:0,act:null,cool:0,vx:0,ko:0,me:1,col:'#ffd21f',col2:'#e8322a',mark:'#ffffff'};
  RV=[];for(let r=0;r<L.riv;r++){const b=L.boss&&r==L.riv-1,q=RN[r%8],t=(r+1)/L.riv;RV.push({name:b?'Thunder Maran':q[0],col:b?'#16131c':q[1],col2:b?'#4a1020':q[1],mark:b?'#ff3b30':q[2],boss:b,z:START+400+r*330,x:r%2?.75:.28,tx:r%2?.75:.28,v:0,base:.8+.14*t+(b?.03:0),hp:b?220:60+L.ag*40,mx:b?220:60+L.ag*40,ag:L.ag*(.6+R()*.6)+(b?.3:0),lean:0,down:0,inv:0,act:null,wind:0,cool:2+R()*3,vx:0,think:0})}
- TR=[];for(let s=90;s<L.len;s+=L.tr*1.55*(.6+R()*.8)){const th=segs[s|0].th,hw=L.t=='h',on=L.on&&R()<.45,ks=th.city?['auto','auto','car0','car1','bus','car2']:hw?['lorry','car0','car1','bus','car2','lorry']:['auto','lorry','bus','car1'];const k=ks[R()*ks.length|0],ln=on?(R()<.5?-.25:-.75):(R()<.5?.25:.75);
+ TR=[];for(let s=90;s<L.len;s+=L.tr*1.55*(.6+R()*.8)){const th=segs[s|0].th,hw=L.t=='h',on=L.on&&R()<.4,ks=th.city?['auto','auto','car0','car1','bus','car2']:hw?['lorry','car0','car1','bus','car2','lorry']:['auto','lorry','bus','car1'];const k=ks[R()*ks.length|0],ln=on?(R()<.5?-.25:-.75):(R()<.5?.25:.75);
   TR.push({z:s*SEG,x:ln,v:on?-4200:(ln>.5?4000:5600)*(hw?1.25:1),k:k+(on?'f':'r'),hw:WD[k]/2/RW*.9})}
  finished=0;raceT=0;shake=0;cut=1;world()}
 const rails=s=>L.t=='h'||s.th==TH.ghat||s.th==TH.s3;
