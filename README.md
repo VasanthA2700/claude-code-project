@@ -11,7 +11,7 @@ To run it, serve the folder over HTTP (City Ride loads its map files with `fetch
 
     cd lightning-road && python3 -m http.server 8000
 
-**Palani Town** is the detailed test area (about 1.5 x 2 km): building outlines, roof colours from satellite, and about 260 named places from open map data. Walls, shops, trees, roads and the temple tower use real photos of Palani. Which wall goes on which building, and building heights, are estimates.
+**Palani & Villages** is the detailed map (about 12 x 20 km, 500 km of road): Palani, Kothaimangalam, New and Old Ayakudi, the Palani Bypass behind the hill, Korikadavu and Keeranur, with about 30,000 building outlines, satellite ground colours and about 560 named places from open map data. Korikadavu is not labelled in the open map; its position comes from village directories. Walls, shops, trees, roads and the temple tower use real photos of Palani. Which wall goes on which building, and building heights, are estimates.
 
 **Photo credits.** The `photo-*` textures are cropped, straightened and recoloured from Wikimedia Commons photos of Palani, and stay under the same licences:
 

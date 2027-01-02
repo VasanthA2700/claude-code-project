@@ -7,21 +7,26 @@ from shapely.ops import unary_union,transform
 from shapely.strtree import STRtree
 from shapely import affinity
 import sys,warnings;warnings.filterwarnings('ignore')
-CT=sys.argv[1];TOWN=CT=='ptown';DIR=('palani' if TOWN else CT)+'/'
+CT=sys.argv[1];TOWN=CT=='ptown';DIR=('big' if TOWN else CT)+'/'
 import re,difflib
 CFG=dict(tvm=dict(B=(76.9055,8.4640,76.9790,8.5440),pl=[
  ('East Fort',76.9476,8.4830),('Padmanabhaswamy Temple',76.9462,8.4828),('Thampanoor Central Station',76.9508,8.4879),('Secretariat, Statue',76.9485,8.4977),('Palayam',76.9509,8.5042),('Napier Museum',76.9556,8.5080),('Vellayambalam',76.9622,8.5113),('Kowdiar Junction',76.9607,8.5222),('Pattom',76.9423,8.5186),('Kesavadasapuram',76.9385,8.5297),('Medical College',76.9299,8.5222),('Ulloor',76.9288,8.5298),('Peroorkada',76.9665,8.5373),('Sasthamangalam',76.9708,8.5124),('Vazhuthacaud',76.9598,8.5025),('Jagathy',76.9651,8.4943),('Poojappura',76.9742,8.4921),('Karamana',76.9672,8.4820),('Attukal Temple',76.9548,8.4712),('Manacaud',76.9474,8.4753),('Pettah',76.9320,8.4967),('Airport',76.9188,8.4753),('Shanghumukham Beach',76.9128,8.4811)]),
  palani=dict(B=(77.4920,10.4220,77.5480,10.4720),pl=[
  ('Adivaram, foot of the hill',77.5181,10.4417),('Palani Bus Stand',77.5160,10.4492),('Palani Railway Station',77.5212,10.4575),('Thiru Avinankudi Temple',77.5163,10.4446),('Winch Station',77.5167,10.4384),('South Giri Veethi',77.5200,10.4364),('Idumban Malai',77.5262,10.4420),('Periya Nayaki Amman Temple',77.5072,10.4562),('Vaiyapuri Tank',77.5105,10.4490),('Arts College',77.5285,10.4475),('Pudhu Nagar',77.5267,10.4568),('Thattankulam',77.5300,10.4597),('TSP Camp',77.5208,10.4645),('Balasamudram Road',77.5091,10.4295)]),
- ptown=dict(B=(77.5105,10.4352,77.5240,10.4540),pl=[]))[CT]
-LON,LAT=(CFG['B'][0]+CFG['B'][2])/2,(CFG['B'][1]+CFG['B'][3])/2;KX=111320*math.cos(math.radians(LAT));KY=110574
+ ptown=dict(B=(77.4640,10.4240,77.5700,10.6060),pl=[]))[CT]
+# Palani with its villages: every street is kept inside these areas; between them, the through roads with what stands beside them.
+# Korikadavu has no label in the open map; its position is from village directories and matches a village of 800 buildings there.
+AREA=[('Palani',77.5170,10.4450,1900),('Kothaimangalam',77.5063,10.4735,950),('New Ayakudi',77.5532,10.4470,900),('Old Ayakudi',77.5590,10.4560,900),('Korikadavu',77.4782,10.5555,650),('Keeranur',77.5024,10.5948,850)]
+OTHER=[('Narikalpatti',77.4781,10.5410),('Akkaraipatti',77.4860,10.5470),('Manoor',77.4837,10.5091),('Puliampatti',77.5328,10.4978),('Thumpalapatti',77.5250,10.5378),('Thoppampatti',77.5289,10.5762)]
+LON,LAT=(77.51725,10.4446) if TOWN else ((CFG['B'][0]+CFG['B'][2])/2,(CFG['B'][1]+CFG['B'][3])/2);KX=111320*math.cos(math.radians(LAT));KY=110574
 P=lambda lo,la:((lo-LON)*KX,-(la-LAT)*KY)
 B=CFG['B'];x0,z1=P(B[0],B[1]);x1,z0=P(B[2],B[3]);R=box(x0,z0,x1,z1);print('extent m',x0,x1,z0,z1)
 pj=lambda g:transform(lambda x,y,z=None:((np.array(x)-LON)*KX,-(np.array(y)-LAT)*KY),shape(g))
 nm=lambda r:((r.get('names') or {}).get('common') or {}) and dict((r['names']['common'] if isinstance(r['names']['common'],list) else r['names']['common'].items())).get('en') or (r.get('names') or {}).get('primary')
+CORE=unary_union([Point(P(a[1],a[2])).buffer(a[3]) for a in AREA]) if TOWN else None
 W={'trunk':15,'primary':15,'secondary':11,'tertiary':9,'unclassified':7,'residential':6,'living_street':5.5};K=list(W)
 ALIAS={'service':'living_street','unknown':'living_street','pedestrian':'living_street','track':'living_street'} if TOWN else {}
-seg=json.load(open(DIR+'segment.json'));nodes={};nl=[];E=[];rails=[]
+seg=json.load(open(DIR+'segment.json'));BELT=unary_union([CORE.buffer(150)]+[pj(s['geometry']).buffer(330) for s in seg if s.get('class') in('trunk','primary','secondary')]) if TOWN else None;nodes={};nl=[];E=[];rails=[]
 def node(i,p):
     if i not in nodes:nodes[i]=len(nl);nl.append(p)
     return nodes[i]
@@ -36,6 +41,8 @@ for s in seg:
     if c=='residential' and s.get('subclass') in('driveway','parking_aisle'):continue
     g=pj(s['geometry'])
     if not g.intersects(R):continue
+    if TOWN and not g.intersects(CORE) and (s.get('class') in('service','unknown','pedestrian','track','living_street') or c=='residential' and g.length<250):continue
+    if TOWN and c=='unclassified' and not BELT.contains(g.centroid):continue
     ow=0
     for a in s.get('access_restrictions') or []:
         w=a.get('when') or {}
@@ -114,11 +121,12 @@ for r in bl:
     if not o:continue
     if n in want and want[n] not in LM:LM[want[n]]=[round(v,2) for v in o];print('LM',n,LM[want[n]]);continue
     if g.area<14 or not len(T2.query(g.centroid,predicate='within')):continue
+    if TOWN and not CORE.contains(g.centroid) and g.area<24:continue
     if TOWN:
         near=[rb[i] for i in T.query(g)]
         g2=g.difference(unary_union(near)) if near else g
         if g2.geom_type!='Polygon':g2=max(getattr(g2,'geoms',[g2]),key=lambda q:q.area)
-        g2=g2.simplify(.3)
+        g2=g2.simplify(.5)
         if g2.geom_type!='Polygon' or g2.area<9 or g2.area<g.area*.35:drop+=1;continue
         o=ob(g2)
         if not o:drop+=1;continue
@@ -155,7 +163,7 @@ a=tp(B[0]-.004,B[3]+.004);b=tp(B[2]+.004,B[1]-.004);tx,ty=int(a[0]),int(a[1]);nx
 for i in range(nx):
     for j in range(ny):
         im=np.array(Image.open(io.BytesIO(urllib.request.urlopen(f'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{tx+i}/{ty+j}.png').read())).convert('RGB')).astype(float);D[j*256:j*256+256,i*256:i*256+256]=im[...,0]*256+im[...,1]+im[...,2]/256-32768
-D=gaussian_filter(D,7 if CT=='tvm' else 4);G=20 if TOWN else 40;gx0=math.floor(x0/G)*G-200;gz0=math.floor(z0/G)*G-200;GW=int((x1-gx0+240)/G)+1;GH=int((z1-gz0+240)/G)+1;H=[]
+D=gaussian_filter(D,7 if CT=='tvm' else 4);G=30 if TOWN else 40;gx0=math.floor(x0/G)*G-200;gz0=math.floor(z0/G)*G-200;GW=int((x1-gx0+240)/G)+1;GH=int((z1-gz0+240)/G)+1;H=[]
 for j in range(GH):
     for i in range(GW):
         lo=(gx0+i*G)/KX+LON;la=-(gz0+j*G)/KY+LAT;u,v=tp(lo,la);H.append((v-ty)*256);H.append((u-tx)*256)
@@ -182,6 +190,9 @@ if CT!='tvm':
 d=dict(v=1,paths=paths,places=places,sea=1 if CT=='tvm' else 0,names=names,W=[W[k] for k in K],nodes=[round(v*10) for n in used for v in nl[n]],edges=[[ren[e[0]],ren[e[1]],e[2],ni[e[3]],e[4],*fl(e[5])[2:-2]] for e in E],
  b=[v for o in out for v in(round(o[0]*10),round(o[1]*10),round(o[2]*10),round(o[3]*10),round((o[4]%math.pi)*1000),round(o[5]*10))],lm=LM,parks=parks,water=wt,rails=[fl(r.simplify(1)) for r in rails],h=dict(x=gx0,z=gz0,g=G,w=GW,n=GH,d=[round(v*10) for v in H]),ext=[round(v) for v in(x0,z0,x1,z1)])
 if TOWN:d.update(EXTRA_D)
+if TOWN:
+    a=[round(v*10) for v in H];d['h']['d']=[v-(a[i-1] if i else 0) for i,v in enumerate(a)];d['h']['dl']=1  # differences are much shorter to store
+    d['lim']=round(float(map_coordinates(H.reshape(GH,GW),[[(0-gz0)/G],[(0-gx0)/G]],order=1)[0])+34)
 p='city-'+CT+'.json'
 open(p,'w').write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,separators=(',',':'),ensure_ascii=False) for k,v in d.items())+'\n}');print(os.path.getsize(p))
 im=Image.new('RGB',(1300,int(1300*(z1-z0)/(x1-x0))),'#fff')

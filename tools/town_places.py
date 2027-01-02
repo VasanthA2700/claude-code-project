@@ -28,9 +28,11 @@ for f in('building.json','land_use.json'):
         if not n:continue
         m=shape(r['geometry']).representative_point();k=next((a for a,b in [('school','School'),('college','College|Polytechnic'),('temple','Kovil|Temple'),('gov','Office|Ration|Station')] if re.search(b,n)),None)
         if k and f=='building.json' or k in('school','college'):raw.append([.96,k,n,m.x,m.y])
+for a in AREA+OTHER:raw.append([1.2,'village',a[0],a[1],a[2]])
 cnt=C.Counter((round(a[3],5),round(a[4],5)) for a in raw)
 raw.sort(key=lambda a:-a[0])
 for cf,k,n,x,y in raw:
+    if k=='village':PL.append([n,k,P(x,y),1,None]);continue
     if not k or cf<.28 or BAD.search(n) or not n or len(n)>70:continue
     if cnt[(round(x,5),round(y,5))]>3:continue   # geocoder default points, not real positions
     if not(B[0]+.0002<x<B[2]-.0002 and B[1]+.0002<y<B[3]-.0002):continue

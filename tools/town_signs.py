@@ -1,10 +1,11 @@
 # Used by build_city.py for the detailed town: fix each place's sign to its building, and read roof colours from the satellite image.
-sat=Image.open('sat.png');SB=(77.5090,10.4335,77.5260,10.4555);SA=np.array(sat);sx0,sz1=P(SB[0],SB[1]);sx1,sz0=P(SB[2],SB[3])
+sat=Image.open('sat.png');SB=(77.4625,10.4225,77.5715,10.6075);SA=np.array(sat);sx0,sz1=P(SB[0],SB[1]);sx1,sz0=P(SB[2],SB[3])
 def col(x,z):
     u=(x-sx0)/(sx1-sx0)*(SA.shape[1]-1);v=(z-sz0)/(sz1-sz0)*(SA.shape[0]-1);return SA[min(SA.shape[0]-1,max(0,round(v))),min(SA.shape[1]-1,max(0,round(u)))]
 polys=[o[7] for o in out];TP=STRtree(polys);roads_=STRtree([e[5] for e in E]);slots=C.defaultdict(list);signs=[];posts=[]
 for n,(name,k,p,cf,nd,dr) in enumerate(PL):
     pt=Point(p);i=int(TP.query_nearest(pt)[0]);d=polys[i].distance(pt)
+    if k=='village':posts.append(n);continue
     lm=[v for v in LM.values() if math.dist(v[:2],p)<max(v[2],v[3])*.7+6]
     if k=='fuel' or d>22 or lm:posts.append(n);continue
     c=list(polys[i].exterior.coords);best=None
@@ -34,6 +35,7 @@ for n in posts:
 dead={i for i,o in enumerate(out) if o is None}
 out=[o for o in out if o];print('signs on buildings',sum(1 for s in signs if s[5]>=0),'on posts',sum(1 for s in signs if s[5]<0))
 kinds=sorted({q[1] for q in PL})
-EXTRA_D=dict(kinds=kinds,poi=[[q[0],kinds.index(q[1]),round(q[2][0]*10),round(q[2][1]*10),ren.get(q[4],-1),round(q[3]*100)] for q in PL],signs=signs,ew=[round(w*10) for w in EW],
+near_area=lambda p:min(range(len(AREA)+len(OTHER)),key=lambda i:math.dist(P(*(AREA+OTHER)[i][1:3]),p)-(900 if i==0 else 0))
+EXTRA_D=dict(areas=[a[0] for a in AREA+OTHER],pa=[near_area(q[2]) for q in PL],kinds=kinds,poi=[[q[0],kinds.index(q[1]),round(q[2][0]*10),round(q[2][1]*10),ren.get(q[4],-1),round(q[3]*100)] for q in PL],signs=signs,ew=[round(w*10) for w in EW],
  poly=[[round(v*10) for p in list(o[7].exterior.coords)[:-1] for v in p] for o in out],roof=['%02x%02x%02x'%tuple(int(v) for v in col(o[0],o[1])) for o in out],sat=[round(v*10) for v in(sx0,sz0,sx1,sz1)])
-sat.save('palani-sat.jpg',quality=86)
+sat.save('palani-sat.jpg',quality=80)
