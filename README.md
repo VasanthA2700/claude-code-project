@@ -11,7 +11,13 @@ To run it, serve the folder over HTTP (City Ride loads its map files with `fetch
 
     cd lightning-road && python3 -m http.server 8000
 
-**Palani Town** is the detailed test area (about 1.5 x 2 km): building outlines, roof colours from satellite, and about 260 named places from open map data. Building heights and shopfronts are estimates.
+**Palani Town** is the detailed test area (about 1.5 x 2 km): building outlines, roof colours from satellite, and about 260 named places from open map data. Walls, shops, trees, roads and the temple tower use real photos of Palani. Which wall goes on which building, and building heights, are estimates.
+
+**Photo credits.** The `photo-*` textures are cropped, straightened and recoloured from Wikimedia Commons photos of Palani, and stay under the same licences:
+
+- Ranjithsiji, CC BY-SA 3.0: *Palani Base Temple1*, *Palani City View from Hill*, *Palani Horse cart*, *Palani Street*
+- Rainer Halama, CC BY-SA 4.0: *Palani Temple-WUS05301*, *Palani Temple-WUS05302*
+- Vinayaraj, CC BY-SA 3.0: *Stree taround Palani Temple 5*, *Street around Palani Temple*
 
 `tools/` holds the scripts that made the `city-*.json` map files.
 
