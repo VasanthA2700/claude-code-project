@@ -90,11 +90,12 @@ bl=json.load(open(DIR+'building.json'));EW=[]
 if TOWN:
     # real street widths: how far apart the buildings on both sides stand
     G0=[g for g in (pj(b['geometry']) for b in bl) if R.contains(g.centroid)];TB=STRtree(G0);W0=wid
+    CAP=dict(zip(K,[20,20,16,12,9,7.5,7]))
     for e in E:
         ds=[]
         for k in range(int(e[5].length/6)+1):
             p=e[5].interpolate(min(e[5].length,k*6+1));i=TB.query_nearest(p);d=G0[i[0]].distance(p);ds.append(d)
-        ds.sort();d=ds[len(ds)//6];EW.append(round(max(4.2,min(W0(e),2*d*.86)),1))
+        ds.sort();d=ds[len(ds)//6];EW.append(round(max(5,min(CAP[K[e[2]]]*(.7 if e[4] and e[2]<3 else 1),2*d-1.2)),1))
     for e,w in zip(E,EW):e.append(w)
     wid=lambda e:e[6]
     print('street widths',sorted(EW)[::max(1,len(EW)//10)])
