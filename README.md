@@ -11,6 +11,8 @@ To run it, serve the folder over HTTP (City Ride loads its map files with `fetch
 
     cd lightning-road && python3 -m http.server 8000
 
+**Palani Town** is the detailed test area (about 1.5 x 2 km): building outlines, roof colours from satellite, and about 260 named places from open map data. Building heights and shopfronts are estimates.
+
 `tools/` holds the scripts that made the `city-*.json` map files.
 
-Map data © OpenStreetMap contributors, Microsoft and Google Open Buildings, via Overture Maps Foundation (ODbL). Heights: Terrain Tiles on AWS. Roads and names come from the map data; buildings and landmarks are simplified.
+Map data © OpenStreetMap contributors, Microsoft and Google Open Buildings, via Overture Maps Foundation (ODbL). Heights: Terrain Tiles on AWS. Satellite image: contains modified Copernicus Sentinel data 2026. Roads and names come from the map data; buildings and landmarks are simplified.
